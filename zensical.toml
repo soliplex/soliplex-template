@@ -82,6 +82,7 @@ nav = [
         "upgrades/provisioner-on-concierge.md",
         "upgrades/room-id-forms-and-tracker-labels.md",
         "upgrades/move-to-soliplex-0.93.md",
+        "upgrades/move-to-soliplex-0.94.md",
     ] },
     { "Contributing" = [
         "contributing/index.md",

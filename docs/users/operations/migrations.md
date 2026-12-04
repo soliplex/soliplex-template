@@ -252,6 +252,14 @@ Migrating is idempotent — a store that needs nothing reports
 `No migrations pending` and is left alone — so re-running after a partial
 failure is safe, as is running it on a stack that turned out not to need it.
 
+Some upgrades need more than the ingester stopped. Two of them, `haiku.rag`
+0.113.0 and 0.114.0, rewrite the `documents` table and vacuum it with zero
+retention, which fails a reader that has the store open. The backend,
+`soliplex-dev` and `soliplex-provisioner` all have the stores open. Before
+applying those upgrades, take the whole stack down with `docker compose down`
+instead. The script still works, since its `haiku-rag` service needs no
+other service running.
+
 Back the stores up first if the corpus is expensive to rebuild. They are a bind
 mount, not a volume, so a plain copy taken while the ingester is stopped is
 enough:

@@ -675,24 +675,24 @@ def test_default_stack_image_versions(generated_project):
     services = yaml.safe_load(_read(out, "docker-compose.yml"))["services"]
 
     assert services["haiku-ingester"]["image"] == (
-        "ghcr.io/ggozad/haiku.rag-slim:0.112.0"
+        "ghcr.io/ggozad/haiku.rag-slim:0.114.1"
     )
     assert (
         services["haiku-rag"]["image"] == services["haiku-ingester"]["image"]
     )
-    assert "soliplex-postgres:0.93\n" in _read(out, "backend/Dockerfile")
+    assert "soliplex-postgres:0.94\n" in _read(out, "backend/Dockerfile")
     project = tomllib.loads(_read(out, "pyproject.toml"))
     package = tomllib.loads(_read(out, "src/soliplex_functest/pyproject.toml"))
     assert project["project"]["dependencies"] == [
-        "soliplex[postgres-binary] >= 0.93, < 0.94"
+        "soliplex[postgres-binary] >= 0.94, < 0.95"
     ]
-    assert package["project"]["dependencies"] == ["soliplex >= 0.93, < 0.94"]
+    assert package["project"]["dependencies"] == ["soliplex >= 0.94, < 0.95"]
 
 
 def test_docling_image_matches_haiku_rag(generated_project):
     out, _params = generated_project
     services = yaml.safe_load(_read(out, "docker-compose.yml"))["services"]
-    image = "quay.io/docling-project/docling-serve-cpu:v1.38.2"
+    image = "quay.io/docling-project/docling-serve-cpu:v1.39.0"
 
     assert services["docling-serve"]["image"] == image
 
@@ -983,7 +983,7 @@ def test_docling_image_baked_at_generation(generated_project):
 
     compose = _read(out, "docker-compose.yml")
     assert (
-        "image: quay.io/docling-project/docling-serve-cpu:v1.38.2" in compose
+        "image: quay.io/docling-project/docling-serve-cpu:v1.39.0" in compose
     )
     # No runtime knob, no interpolation:  the bake is a file like
     # everything else, and the local-build recipe travels as the

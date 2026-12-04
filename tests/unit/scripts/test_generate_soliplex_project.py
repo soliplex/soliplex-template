@@ -358,7 +358,7 @@ def test_coerce_composes_docling_image():
     params = _valid_params()
 
     assert params["docling_serve_image"] == (
-        "quay.io/docling-project/docling-serve-cpu:v1.38.2"
+        "quay.io/docling-project/docling-serve-cpu:v1.39.0"
     )
 
 
@@ -422,11 +422,11 @@ def test_validate_docling_cuda_moving_tag_refused():
 def test_validate_docling_cuda_explicit_version_accepted():
     params = _valid_params()
     params["docling_serve_variant"] = "cu130"
-    params["docling_serve_version"] = "v1.38.2"
+    params["docling_serve_version"] = "v1.39.0"
     params = gen.coerce_and_derive(params)
 
     assert params["docling_serve_image"].endswith(
-        "docling-serve-cu130:v1.38.2"
+        "docling-serve-cu130:v1.39.0"
     )
     assert gen.validate(params) is None
 
@@ -620,7 +620,7 @@ def test_validate_accepts_frontend_version(frontend_version):
 def test_default_frontend_version_is_a_moving_minor_tag():
     result = gen.DEFAULTS["frontend_version"]
 
-    assert result == "0.117"
+    assert result == "0.121"
 
 
 def test_validate_dbs_must_differ():
@@ -706,7 +706,7 @@ def test_validate_bad_image_tag(tag):
         gen.validate(params)
 
 
-@pytest.mark.parametrize("tag", ["0.94", "0.92.2", "0.85.5"])
+@pytest.mark.parametrize("tag", ["0.95", "0.93.3", "0.85.5"])
 def test_validate_image_tag_outside_constraint(tag):
     params = _valid_params()
     params["soliplex_image_tag"] = tag
@@ -718,7 +718,7 @@ def test_validate_image_tag_outside_constraint(tag):
     assert exc_info.value.constraint == params["soliplex_dev_constraint"]
 
 
-@pytest.mark.parametrize("tag", ["latest", "0.93", "0.93.11"])
+@pytest.mark.parametrize("tag", ["latest", "0.94", "0.94.11"])
 def test_validate_accepts_image_tag(tag):
     params = _valid_params()
     params["soliplex_image_tag"] = tag
