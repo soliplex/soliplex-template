@@ -20,13 +20,9 @@ skill drives), then run and operate that generated project.
   containers that serves the models the stack will reference.
 
 An Ollama running on the same machine as Docker isn't reachable at
-`localhost`: inside a container, `localhost` is the container itself. Use
-`http://host.docker.internal:11434` instead, which Docker Desktop and podman
-provide. That name reaches Ollama only when Ollama listens on all interfaces
-(`OLLAMA_HOST=0.0.0.0:11434`, or **Expose Ollama to the network** in the
-Ollama app's settings on Windows), which also exposes it to your network. See
+`localhost`: inside a container, `localhost` is the container itself. See
 [Local Ollama](https://soliplex.github.io/soliplex-template/users/operations/ollama/)
-for how to set that and for options that keep Ollama private.
+for ways to reach it from the stack.
 
 ## Install the skills
 
