@@ -66,7 +66,10 @@ curl -o /dev/null -w '%{http_code}\n' -H 'Host: 172.17.0.1:11434' \
 ```
 
 A TCP relay cannot paper over this: it forwards bytes and never sees the HTTP
-header. So `OLLAMA_BASE_URL` must carry a bare IP address.
+header. So `OLLAMA_BASE_URL` must carry a bare IP address. The check applies
+only while Ollama listens on loopback; a server bound to `0.0.0.0` accepts any
+`Host`, which is why a name works in
+[Option 3](#option-3-run-ollama-inside-the-stack).
 
 !!! note "`OLLAMA_ORIGINS` is a different setting"
     `OLLAMA_ORIGINS` controls CORS — the browser's `Origin` header. It has no
@@ -239,11 +242,19 @@ docker compose run --rm backend \
     /app/.venv/bin/soliplex-cli ollama pull /environment   # -n to preview
 ```
 
-To test the transport by itself, bypassing the installation config:
+To test the transport by itself, bypassing the installation config, request
+the model list at the container's `OLLAMA_BASE_URL`. The backend image has
+no `curl`, so this uses Python:
 
 ```bash
-docker compose exec backend \
-    curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://172.17.0.1:11434/api/tags
+docker compose exec backend python -c '
+import os, urllib.error, urllib.request
+url = os.environ["OLLAMA_BASE_URL"].rstrip("/") + "/api/tags"
+try:
+    print("HTTP", urllib.request.urlopen(url, timeout=10).status)
+except urllib.error.HTTPError as exc:
+    print("HTTP", exc.code)
+'
 ```
 
 `HTTP 200` means the address and the `Host` header are both acceptable. `403`
