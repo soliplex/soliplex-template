@@ -34,7 +34,10 @@ A2UI form. What changes:
   message for the about-room's agent
 - docling-serve stays at `v1.39.0`: `haiku.rag` 0.116.0 pins the same
   docling releases as 0.114.1
-- the generated `docs/` frontend page has been revised
+- the generated `AGENTS.md` and `docs/` pages name the new releases
+  (`docs/architecture/backend.md`, `docs/installation.md`,
+  `docs/operations/frontend.md`), and the frontend page says what the 0.122
+  client needs
 
 Where a step differs, it says which kind of stack it means:
 
@@ -65,7 +68,9 @@ compare against a stack the rung's release generates.
       has a `uv.lock` (usually the root only)
 
     The two `/v0.121.1+112/` examples in `nginx/nginx.conf`'s comments
-    become `/v0.122.0+113/`.
+    become `/v0.122.0+113/`. Where the stack's `AGENTS.md` and `docs/`
+    pages name the old releases, update them too, or refresh them from the
+    reference stack.
 
 3. **In a stack with the concierge, move it to 0.17.** Concierge 0.17
    needs soliplex 0.95, and brings the A2UI request form. Its
@@ -73,10 +78,10 @@ compare against a stack the rung's release generates.
    `title`, `body` and `request_type`, so the about-room's configuration
    and prompt must be installed afresh with it.
 
-    1. Raise the pin. In `backend/requirements.txt` and
-       `backend/pyproject.toml`, change the `soliplex-concierge` line's
-       version (for example `soliplex-concierge[truststore]==0.16` to
-       `==0.17`). The installer keeps an existing requirement as it is, so
+    1. Raise the pin. In `backend/requirements.txt`, change the
+       `soliplex-concierge` line's version (for example
+       `soliplex-concierge[truststore]==0.15` to `==0.17`), and in
+       `backend/pyproject.toml` too, if it pins one there. The installer keeps an existing requirement as it is, so
        raise it first: an older concierge leaves the backend without
        `soliplex_a2ui`, and the restarted backend refuses
        `installation.yaml`.
@@ -85,8 +90,11 @@ compare against a stack the rung's release generates.
        [`soliplex-concierge-installer`](https://github.com/soliplex/soliplex-concierge/releases/tag/installer-skill-latest)
        skill from soliplex-concierge's `v0.17` release, with the flags the
        room was first installed with (`--owner` / `--repo`,
-       `--with-truststore`, `--room-id`, ...). Preview with `--dry-run`
-       first:
+       `--with-truststore`, `--room-id`, ...). A stack with Gitea needs no
+       `--owner` / `--repo`: the installer detects it. If the installer
+       stops over an explicit `skill_configs` allow-list that lacks
+       `soliplex-docs`, add `--confirm-skill-allow-list`. Preview with
+       `--dry-run` first:
 
         ```bash
         uv run <installer-skill>/scripts/install_concierge.py \
@@ -95,7 +103,10 @@ compare against a stack the rung's release generates.
 
         `--force` overwrites the about-room's `room_config.yaml` and
         `prompt.txt`: carry over any edits you made to them by hand. The
-        installer adds the room's `room_request_form` tool and merges
+        dry run should report `installation: meta.run_input_fixups: added`.
+        Applied, the installer adds the room's `room_request_form` tool,
+        drops `soliplex-concierge-room` from the room's skills, refreshes
+        the `soliplex-docs` skill and `scripts/gitea_issues.py`, and merges
         `meta.run_input_fixups` (`soliplex_a2ui.apply_user_action`) into
         `backend/environment/installation.yaml`.
 
@@ -156,7 +167,10 @@ compare against a stack the rung's release generates.
    backend reads the migrated stores. Reload the page first, so the browser
    fetches the new client.
 
-    In a stack with the concierge, also check the A2UI form: in the
-    `about-<project>` room, ask for a new room. The reply should show a
-    request form; submit it, and the agent should file the request as a
-    Gitea issue and give you its link.
+    In a stack with the concierge, a backend that reports healthy has
+    loaded `installation.yaml`'s `meta.run_input_fixups`, so
+    `soliplex_a2ui` is installed. Check the A2UI form in the frontend: in the `about-<project>` room, ask for access to a private
+    room (a new-room request goes to `request_room` first, and may create
+    the room outright). The reply should show a request form; submit it,
+    and the agent should file the request as a Gitea issue and give you
+    its link.

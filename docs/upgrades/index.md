@@ -118,7 +118,7 @@ starts with the previous one unfinished.
    run the skill's scripts (`src_projects.py`), and its generator
    renders the reference stack the rung compares against. The
    release this page describes is the right one for the newest rung
-   (11);  earlier rungs walk with the release that generated the
+   (12);  earlier rungs walk with the release that generated the
    shape the rung *lands on* — the stack's own manifest
    (`skill_source_commit` in `[tool.soliplex-template]`) names the
    release that generated it, the one the rung moving *from* it
