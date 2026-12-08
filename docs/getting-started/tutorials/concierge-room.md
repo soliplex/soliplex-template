@@ -21,22 +21,24 @@ administrator to act on. This builds on
 Install the
 [`soliplex-concierge-installer`](https://github.com/soliplex/soliplex-concierge/releases/tag/installer-skill-latest)
 skill into your agent. (When you run it in the next step, it also fetches the
-`soliplex-concierge-room` and `soliplex-docs` skills it depends on.)
+`soliplex-docs` skill the room depends on.)
 
 ## 2. Add the `about-<project>` room
 
 Ask your agent — using the `soliplex-concierge-installer` skill — to wire
 concierge into your stack, pointed at your Gitea owner and repo. The skill runs
 its bundled `install_concierge.py` (previewing with `--dry-run`, then
-applying), which creates the **`about-<project>`** room — hosting a
-`create_gitea_issue` tool and the `soliplex-concierge-room` skill — and merges
-the matching `installation.yaml` entries.
+applying), which creates the **`about-<project>`** room — hosting the
+`room_request_form` and `create_gitea_issue` tools and the `soliplex-docs`
+skill — and merges the matching `installation.yaml` entries. Among them is
+`meta.run_input_fixups`, which turns a submitted request form into a message
+for the room's agent; it needs soliplex 0.95 or later.
 
 ## 3. Rebuild the backend
 
 `install_concierge.py` adds the `soliplex-concierge` package to
 `backend/requirements.txt` and `backend/pyproject.toml`, adds the `GITEA_HOST`
-/ `GITEA_ACCESS_TOKEN` entries to `.env`, and writes the room, its skills and
+/ `GITEA_ACCESS_TOKEN` entries to `.env`, and writes the room, its skill and
 the `installation.yaml` entries under `backend/environment/`. It also writes
 the administrator's `scripts/gitea_issues.py`
 (see [Resolve room requests](concierge-admin.md)). (On a stack old
@@ -56,7 +58,13 @@ Open the `about-<project>` room and ask for a new one, e.g.:
 
 > Please open a room called "research" for the research team.
 
-The room's agent calls its `create_gitea_issue` tool and files the request.
+The room's agent shows a request form in its reply, filled in with what you
+have already said, and asks for the rest: the documents the room should draw
+from, who should have access, and any tools or skills it should provide.
+Submit the form, and the agent files the request with its
+`create_gitea_issue` tool and gives you the issue's link. The form needs a web
+client that draws A2UI surfaces (`frontend-web` 0.122 or later); answering in
+text instead works too.
 
 ## 5. Confirm the request in Gitea
 

@@ -57,10 +57,10 @@ The client in `/app/build/web` is laid out like this:
   directory
 - `v<release>/`: everything else the client loads (`main.dart.js`,
   `flutter_bootstrap.js`, splash images, `version.json`), under a directory
-  named for the release tag with its build number (e.g. `v0.121.1+112/`)
+  named for the release tag with its build number (e.g. `v0.122.0+113/`)
 - `favicon.png`, `icons/`, `manifest.json`: the root-level assets a browser
   asks for by fixed name
-- `.release-hash`: the release tag, as one line (e.g. `v0.121.1+112`)
+- `.release-hash`: the release tag, as one line (e.g. `v0.122.0+113`)
 
 The client is served at `/` (its `<base href>`) and calls the backend on the
 same origin, under `/api/`, which nginx proxies to `backend`. It has no runtime
@@ -73,14 +73,16 @@ The `FROM` tag in `nginx/Dockerfile` picks the release:
 
 | Tag form | Example | Behavior |
 |---|---|---|
-| `<major>.<minor>` | `0.121` | Moving: follows the series' patch releases on `docker compose build --pull nginx` |
-| `<major>.<minor>.<patch>` | `0.121.1` | Exact: pins one release |
-| `<major>.<minor>.<patch>-<build>` | `0.121.1-112` | Exact: pins one build of a release |
+| `<major>.<minor>` | `0.122` | Moving: follows the series' patch releases on `docker compose build --pull nginx` |
+| `<major>.<minor>.<patch>` | `0.122.0` | Exact: pins one release |
+| `<major>.<minor>.<patch>-<build>` | `0.122.0-113` | Exact: pins one build of a release |
 
 Client and backend releases are not independent. A newer client can need
 backend features: the 0.117 client's thread labels and thread search need
-soliplex 0.92 or later, and the 0.121 client speaks AG-UI protocol 1.0, which
-needs soliplex 0.94. When you change the tag, check the client's changelog
+soliplex 0.92 or later; the 0.121 client speaks AG-UI protocol 1.0, which
+needs soliplex 0.94; and the 0.122 client renders A2UI surfaces (such as the
+concierge's room-request form), whose submitted actions need soliplex 0.95's
+`run_input_fixups`. When you change the tag, check the client's changelog
 against the soliplex release in `backend/Dockerfile`, and move the two
 together when it asks for that.
 
@@ -291,7 +293,7 @@ docker compose exec nginx cat /app/build/web/.release-hash
 curl -s http://localhost:${nginx_http}/ | grep -o 'v[^"]*/flutter_bootstrap.js'
 ```
 
-Both name the same release (`v0.121.1+112`, for instance). The `frontend-web`
+Both name the same release (`v0.122.0+113`, for instance). The `frontend-web`
 image also records it, in its `org.opencontainers.image.version` label:
 
 ```bash

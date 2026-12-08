@@ -93,10 +93,41 @@ def test_md_strips_the_tag_prefix(tmp_path) -> None:
         ({"0.88.0": "spec"}, "0.88.0", "spec"),
         ({"0.88": "spec"}, "0.88.0", "spec"),
         ({"0.88": "spec"}, "0.89.0", None),
+        # A moving two-part tag carries the series' newest explicit patch.
+        (
+            {"0.95": "first", "0.95.1": "one", "0.95.2": "two"},
+            "0.95",
+            "two",
+        ),
+        # Patches compare numerically, not as strings.
+        ({"0.95": "first", "0.95.2": "two", "0.95.10": "ten"}, "0.95", "ten"),
+        # Another series' patches, or a four-part version, don't count.
+        (
+            {"0.95": "first", "0.950.3": "other", "0.95.0.1": "post"},
+            "0.95",
+            "first",
+        ),
+        # An exact three-part release still takes its own row.
+        ({"0.95": "first", "0.95.1": "one", "0.95.2": "two"}, "0.95.1", "one"),
     ],
 )
 def test_resolve_row(rows, version, expected) -> None:
     assert lint_pairings.resolve_row(rows, version) == expected
+
+
+@pytest.mark.parametrize(
+    "left, right, expected",
+    [
+        ("0.116", "0.116.0", True),
+        ("0.116.0", "0.116", True),
+        ("0.114.1", "0.114.1", True),
+        ("0.114.1", "0.114", False),
+        ("0.116", "0.117.0", False),
+        ("0.10", "0.1", False),
+    ],
+)
+def test_same_version(left, right, expected) -> None:
+    assert lint_pairings.same_version(left, right) is expected
 
 
 @pytest.mark.parametrize(

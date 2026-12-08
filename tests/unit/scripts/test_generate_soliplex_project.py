@@ -620,7 +620,7 @@ def test_validate_accepts_frontend_version(frontend_version):
 def test_default_frontend_version_is_a_moving_minor_tag():
     result = gen.DEFAULTS["frontend_version"]
 
-    assert result == "0.121"
+    assert result == "0.122"
 
 
 def test_validate_dbs_must_differ():
@@ -706,7 +706,7 @@ def test_validate_bad_image_tag(tag):
         gen.validate(params)
 
 
-@pytest.mark.parametrize("tag", ["0.95", "0.93.3", "0.85.5"])
+@pytest.mark.parametrize("tag", ["0.96", "0.95.1", "0.95.0", "0.94.1"])
 def test_validate_image_tag_outside_constraint(tag):
     params = _valid_params()
     params["soliplex_image_tag"] = tag
@@ -718,7 +718,7 @@ def test_validate_image_tag_outside_constraint(tag):
     assert exc_info.value.constraint == params["soliplex_dev_constraint"]
 
 
-@pytest.mark.parametrize("tag", ["latest", "0.94", "0.94.11"])
+@pytest.mark.parametrize("tag", ["latest", "0.95", "0.95.2", "0.95.11"])
 def test_validate_accepts_image_tag(tag):
     params = _valid_params()
     params["soliplex_image_tag"] = tag

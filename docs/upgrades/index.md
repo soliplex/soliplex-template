@@ -26,6 +26,7 @@ the section your stack is at, and work forward from there.
 | soliplex 0.89, with the provisioner on concierge | `docker-compose.yml`'s `soliplex-provisioner` runs `soliplex_template.provisioner.wiring:create_app` | `v0.22` | [9](room-id-forms-and-tracker-labels.md) |
 | soliplex 0.89, through rung 9 | `backend/Dockerfile` builds `FROM ghcr.io/soliplex/soliplex-postgres:0.89` | `v0.24` | [10](move-to-soliplex-0.93.md) |
 | soliplex 0.93 | `backend/Dockerfile` builds `FROM ghcr.io/soliplex/soliplex-postgres:0.93` | `v0.25` | [11](move-to-soliplex-0.94.md) |
+| soliplex 0.94 | `backend/Dockerfile` builds `FROM ghcr.io/soliplex/soliplex-postgres:0.94` | `v0.26` | [12](move-to-soliplex-0.95.md) |
 
 !!! note "Releases without rungs"
 
@@ -117,7 +118,7 @@ starts with the previous one unfinished.
    run the skill's scripts (`src_projects.py`), and its generator
    renders the reference stack the rung compares against. The
    release this page describes is the right one for the newest rung
-   (11);  earlier rungs walk with the release that generated the
+   (12);  earlier rungs walk with the release that generated the
    shape the rung *lands on* — the stack's own manifest
    (`skill_source_commit` in `[tool.soliplex-template]`) names the
    release that generated it, the one the rung moving *from* it
@@ -421,6 +422,7 @@ One page per rung:
 - [9: Room id forms and tracker labels](room-id-forms-and-tracker-labels.md)
 - [10: Move to soliplex 0.93](move-to-soliplex-0.93.md)
 - [11: Move to soliplex 0.94](move-to-soliplex-0.94.md)
+- [12: Move to soliplex 0.95](move-to-soliplex-0.95.md)
 
 ??? note "Appendix: the generated `soliplex` ↔ `haiku.rag-slim` pairing table"
 
