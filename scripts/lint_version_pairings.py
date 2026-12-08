@@ -103,12 +103,40 @@ def md_specs(path: pathlib.Path) -> dict[str, str]:
     return {version.removeprefix("v"): spec for version, spec in pairs}
 
 
-def resolve_row(rows: dict[str, str], version: str) -> str | None:
-    """Find the row for a release: exact, else its x.y.0 -> x.y ancestor.
+_TWO_PART_RE = re.compile(r"^\d+\.\d+$")
 
-    Release x.y.z tagged only with the series' two-part tag x.y carries
-    that row's pin; a miss means the release is not covered yet.
+
+def _newest_patch_row(rows: dict[str, str], series: str) -> str | None:
+    """The row of the series' newest explicit x.y.z release, if any."""
+    patch_re = re.compile(rf"^{re.escape(series)}\.(\d+)$")
+    patches = [
+        (int(match.group(1)), spec)
+        for version, spec in rows.items()
+        if (match := patch_re.match(version))
+    ]
+
+    return max(patches)[1] if patches else None
+
+
+def resolve_row(rows: dict[str, str], version: str) -> str | None:
+    """Find the row for a release or a moving two-part image tag.
+
+    A two-part version x.y is the moving image tag, which carries the
+    series' newest patch: the newest explicit x.y.z row wins, and the
+    bare x.y row (the git tag of the series' first release, which
+    upstream does not retarget) is the fallback for a series with no
+    patch release yet.
+
+    Any other version matches exactly, else x.y.0 falls back to its
+    x.y row: release x.y.0 is tagged only with the two-part tag x.y.
+    A miss means the release is not covered yet.
     """
+    if _TWO_PART_RE.match(version):
+        newest = _newest_patch_row(rows, version)
+
+        if newest is not None:
+            return newest
+
     if version in rows:
         return rows[version]
 
@@ -123,6 +151,24 @@ def floor(spec: str) -> str | None:
     match = _FLOOR_RE.search(spec)
 
     return match.group(1) if match else None
+
+
+def same_version(left: str, right: str) -> bool:
+    """Whether two dotted versions are equal, trailing zeros aside.
+
+    Upstream pins vary in form ('>= 0.116' vs. '>= 0.114.1'), so the
+    floor '0.116' must match the default '0.116.0'.
+    """
+
+    def key(version: str) -> tuple[int, ...]:
+        parts = [int(part) for part in version.split(".")]
+
+        while parts and parts[-1] == 0:
+            parts.pop()
+
+        return tuple(parts)
+
+    return key(left) == key(right)
 
 
 def check(
@@ -157,7 +203,7 @@ def check(
                     f"row for {image_tag!r} is {toml_row!r}",
                 )
             )
-        elif matched != haiku_rag:
+        elif not same_version(matched, haiku_rag):
             findings.append(
                 Finding(
                     "version_pairings.toml",
@@ -291,6 +337,13 @@ _SELF_TEST_CASES: list[tuple[str, dict, dict, dict, list[Finding]]] = [
         {"image_tag": "0.87.0", "haiku_rag": "0.101.0"},
         {"0.87": ">= 0.101.0, < 0.102"},
         {"0.87": ">= 0.101.0, < 0.102"},
+        [],
+    ),
+    (
+        "moving two-part tag pairs with the series' newest patch",
+        {"image_tag": "0.95", "haiku_rag": "0.116.0"},
+        {"0.95": ">= 0.114.1, < 0.115", "0.95.2": ">= 0.116, < 0.117"},
+        {"0.95": ">= 0.114.1, < 0.115", "0.95.2": ">= 0.116, < 0.117"},
         [],
     ),
 ]

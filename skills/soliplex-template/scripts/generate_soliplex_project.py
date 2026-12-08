@@ -108,15 +108,15 @@ DEFAULTS: dict[str, object] = {
     # (ghcr.io/soliplex/soliplex-tui) build on: "latest", a moving
     # "<major>.<minor>" (follows patch releases on 'docker compose build
     # --pull'), or an exact "<major>.<minor>.<patch>".
-    "soliplex_image_tag": "0.94",
+    "soliplex_image_tag": "0.95",
     # The 'soliplex' requirement in the stack's host-side pyproject.toml files
     # (dev mode, and src/<package>/). Must admit the image tag's release.
-    "soliplex_dev_constraint": ">= 0.94, < 0.95",
+    "soliplex_dev_constraint": ">= 0.95.2, < 0.96",
     # haiku-ingester image tag (ghcr.io/ggozad/haiku.rag-slim). Not a free
     # choice: the soliplex release constrains 'haiku.rag-slim' as a
     # dependency, and the ingester writes the LanceDB the backend reads, so
     # this has to satisfy the range the 'soliplex_image_tag' release implies.
-    "haiku_rag_version": "0.114.1",
+    "haiku_rag_version": "0.116.0",
     # The docling-serve image the converter service runs: the variant the
     # host can use (the 'cpu' variant converts on any host; 'base' and
     # the 'cuNNN' variants want a GPU) and the docling-serve version,
@@ -131,7 +131,7 @@ DEFAULTS: dict[str, object] = {
     # nginx serves: a moving "<major>.<minor>" (follows patch releases on
     # 'docker compose build --pull'), an exact "<major>.<minor>.<patch>" or
     # "<major>.<minor>.<patch>-<build>", or "latest".
-    "frontend_version": "0.121",
+    "frontend_version": "0.122",
     # Deprecated, and ignored when "no-auth": a generated stack starts with
     # no OIDC provider, and so without authentication. Providers are added
     # afterwards, before the first 'docker compose up', with the skill's
@@ -190,7 +190,7 @@ RESERVED_PACKAGE_NAMES = frozenset({"soliplex"})
 # "<major>.<minor>", or an exact "<major>.<minor>.<patch>" with an optional
 # "-<build>" (the release tag's "+<build>", which a Docker tag cannot carry).
 FRONTEND_VERSION_RE = re.compile(r"^(latest|\d+\.\d+(\.\d+(-\d+)?)?)$")
-# A soliplex/frontend *release* tag ("v0.121.1+112"), as the parameter took
+# A soliplex/frontend *release* tag ("v0.122.0+113"), as the parameter took
 # before nginx built from the image: rejected, with the image tag to use.
 _FRONTEND_RELEASE_TAG_RE = re.compile(r"^v(\d+\.\d+\.\d+)(?:\+(\d+))?$")
 # Tags the soliplex image workflow publishes: "latest", a moving

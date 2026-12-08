@@ -675,18 +675,18 @@ def test_default_stack_image_versions(generated_project):
     services = yaml.safe_load(_read(out, "docker-compose.yml"))["services"]
 
     assert services["haiku-ingester"]["image"] == (
-        "ghcr.io/ggozad/haiku.rag-slim:0.114.1"
+        "ghcr.io/ggozad/haiku.rag-slim:0.116.0"
     )
     assert (
         services["haiku-rag"]["image"] == services["haiku-ingester"]["image"]
     )
-    assert "soliplex-postgres:0.94\n" in _read(out, "backend/Dockerfile")
+    assert "soliplex-postgres:0.95\n" in _read(out, "backend/Dockerfile")
     project = tomllib.loads(_read(out, "pyproject.toml"))
     package = tomllib.loads(_read(out, "src/soliplex_functest/pyproject.toml"))
     assert project["project"]["dependencies"] == [
-        "soliplex[postgres-binary] >= 0.94, < 0.95"
+        "soliplex[postgres-binary] >= 0.95.2, < 0.96"
     ]
-    assert package["project"]["dependencies"] == ["soliplex >= 0.94, < 0.95"]
+    assert package["project"]["dependencies"] == ["soliplex >= 0.95.2, < 0.96"]
 
 
 def test_docling_image_matches_haiku_rag(generated_project):
