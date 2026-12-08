@@ -3599,7 +3599,7 @@ wheels = [
 
 [[package]]
 name = "soliplex-template"
-version = "0.26.dev0"
+version = "0.27.dev0"
 source = { editable = "." }
 
 [package.optional-dependencies]
